@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>totally normal site 🤓</title>
+<style>
+  :root { --bg: #0f1724; --card: #0b1220; --accent: #ffcc00; --text: #e6eef8; }
+  html,body { height:100%; margin:0; font-family: Inter, system-ui, Arial; background:
+    linear-gradient(180deg,#071127 0%, #0b1530 100%); color:var(--text); }
+  .center { display:grid; place-items:center; height:100vh; }
+  /* Modal */
+  .modal-backdrop {
+    position:fixed; inset:0; background: rgba(2,6,23,0.65); display:flex;
+    align-items:center; justify-content:center; z-index:9999;
+  }
+  .modal {
+    width: min(680px, 92%); background: linear-gradient(180deg,#081020,#07121a);
+    border-radius:14px; box-shadow: 0 10px 40px rgba(2,6,23,0.7); padding:18px; 
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+  .modal header { display:flex; justify-content:space-between; align-items:center; }
+  .title { font-weight:700; letter-spacing: -0.4px; font-size:18px; }
+  .sub { font-size:12px; opacity:0.7; margin-top:6px; }
+  .message { margin:18px 0; font-size:20px; line-height:1.15; }
+  .buttons { display:flex; gap:10px; justify-content:flex-end; margin-top:6px; }
+  button {
+    padding:10px 14px; border-radius:10px; border:0; cursor:pointer; font-weight:700;
+    background:linear-gradient(180deg,#0f1724,#0b1420); color:var(--text);
+    box-shadow: 0 6px 18px rgba(2,6,23,0.6);
+  }
+  .primary { background: linear-gradient(180deg,#0b7cff,#0451d8); }
+  .ghost { background: transparent; border:1px solid rgba(255,255,255,0.06); opacity:0.9; }
+  .small { font-size:13px; opacity:0.9; padding:8px 12px; }
+  .emoji { margin-left:8px; }
+  /* optional faux loading bar */
+  .bar-wrap { background:rgba(255,255,255,0.03); height:12px; border-radius:8px; overflow:hidden; margin-top:12px; }
+  .bar { height:100%; width:0%; background: linear-gradient(90deg,#ff7b72,#ffcc00); transition:width 1s ease; }
+  @media (max-width:420px){ .message{ font-size:16px } }
+</style>
+</head>
+<body>
+  <div class="center">
+    <!-- Normal page content (can be anything) -->
+    <div style="text-align:center;opacity:0.12">
+      <h1 style="margin:0;font-size:34px">Totally Normal Website</h1>
+      <p style="margin:6px 0 0">Just a harmless demo page. 👀</p>
+    </div>
+  </div>
+
+  <!-- Modal shown on load -->
+  <div id="fakeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal" role="document">
+      <header>
+        <div>
+          <div id="mTitle" class="title">System Alert</div>
+          <div class="sub">Windows Defender • realtime</div>
+        </div>
+        <div style="font-size:20px;opacity:0.85">⚠️</div>
+      </header>
+
+      <div class="message" id="messageText">
+        bro your pcp has ben cooked💀<br>
+        2.how to fix? TURN OF YOUR POP-UP🤣🤣🤣
+      </div>
+
+      <div class="bar-wrap" aria-hidden="true">
+        <div id="fakeBar" class="bar"></div>
+      </div>
+
+      <div class="buttons">
+        <button id="closeBtn" class="ghost small">close</button>
+        <button id="okayBtn" class="primary small">okay</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const modal = document.getElementById('fakeModal');
+  const bar = document.getElementById('fakeBar');
+  const closeBtn = document.getElementById('closeBtn');
+  const okayBtn = document.getElementById('okayBtn');
+
+  // Start a little fake progress for drama
+  let pct = 0;
+  function tick(){
+    pct = Math.min(100, pct + (5 + Math.round(Math.random()*20)));
+    bar.style.width = pct + '%';
+    if(pct < 100) setTimeout(tick, 400 + Math.random()*700);
+  }
+  setTimeout(tick, 350);
+
+  // Close hides modal
+  closeBtn.addEventListener('click', () => {
+    modal.style.display = 'none';
+  });
+
+  // Okay tries to open Chrome's popup-setting page.
+  okayBtn.addEventListener('click', () => {
+    // First try to open the chrome internal page (works only in some contexts/browsers)
+    let opened = null;
+    try {
+      opened = window.open('chrome://settings/content/popups', '_blank');
+    } catch(e) {
+      opened = null;
+    }
+
+    // If that didn't work, try location change (less likely to work but worth a shot)
+    if(!opened) {
+      try {
+        window.location.href = 'chrome://settings/content/popups';
+      } catch(e){}
+    }
+
+    // If still not allowed, open a fallback instruction page in a new tab (user-click triggered)
+    setTimeout(() => {
+      // If we couldn't open a new window/tab or it was blocked, create an instruction tab
+      // We'll open a blank tab and write short instructions into it
+      const fallback = window.open('', '_blank');
+      if(!fallback) {
+        // as last resort, just show instructions inside current page (non-intrusive)
+        modal.querySelector('.message').innerHTML =
+          'Tarayıcın chrome:// ayar sayfalarını doğrudan açmaya izin vermiyor. ' +
+          '<br><br><strong>Chrome’da pop-up ayarını açmak için:</strong>' +
+          '<ol style="text-align:left; margin-left:10px;">' +
+          '<li>Chrome adres çubuğuna yaz: <code>chrome://settings/content/popups</code></li>' +
+          '<li>Enter tuşuna bas</li>' +
+          '<li>Buradan izinleri yönetebilirsin</li>' +
+          '</ol>' +
+          '<p style="opacity:0.85">(Bunu sadece kendi cihazında dene.)</p>';
+        return;
+      }
+      // write a tiny help page
+      try {
+        fallback.document.title = 'How to open Chrome popup settings';
+        fallback.document.body.style.fontFamily = 'Arial, sans-serif';
+        fallback.document.body.style.background = '#071127';
+        fallback.document.body.style.color = '#e6eef8';
+        fallback.document.body.style.padding = '20px';
+        fallback.document.body.innerHTML =
+          '<h2>Can\'t open chrome:// settings directly</h2>' +
+          '<p>Some browsers disallow pages from opening internal chrome:// URLs. Do this manually:</p>' +
+          '<ol>' +
+          '<li>Copy and paste <code>chrome://settings/content/popups</code> into Chrome\'s address bar</li>' +
+          '<li>Press Enter → the Pop-ups and redirects settings page will open</li>' +
+          '<li>Toggle settings as needed</li>' +
+          '</ol>' +
+          '<p style="opacity:0.9">Only test this on your own device. This page is a harmless prank/demo.</p>' +
+          '<p><button id="closeThis" style="padding:10px 14px;border-radius:8px;border:0;background:#0b7cff;color:white;cursor:pointer">Close</button></p>';
+        fallback.document.getElementById('closeThis').addEventListener('click', () => fallback.close());
+      } catch(e) {
+        // writing to new tab failed — show inline instructions instead
+        modal.querySelector('.message').innerHTML =
+          'Tarayıcın chrome:// sayfalarını açmaya izin vermiyor. Adres çubuğuna yaz: <code>chrome://settings/content/popups</code>';
+      }
+    }, 350);
+  });
+
+  // Show modal on load (already present). optionally focus
+  window.addEventListener('load', () => {
+    // maybe add tiny shake for attention
+    setTimeout(() => {
+      modal.querySelector('.modal').animate([
+        { transform: 'translateY(-4px)' },
+        { transform: 'translateY(0)' },
+      ], { duration: 420, iterations: 1, easing: 'cubic-bezier(.2,.9,.3,1)' });
+    }, 220);
+  });
+})();
+</script>
+</body>
+</html>
